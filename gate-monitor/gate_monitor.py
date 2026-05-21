@@ -19,7 +19,7 @@ import io
 # Enable unbuffered output for real-time logging
 sys.stdout.reconfigure(line_buffering=True)
 
-VERSION = "1.3.3"
+VERSION = "1.3.4"
 CONFIG_PATH = Path("/data/options.json")
 SNAPSHOT_DIR = Path("/config/www/gate-monitor")
 REFERENCE_DIR = Path("/config/www/gate-monitor/reference")
@@ -262,15 +262,16 @@ def _parse_model_version(name: str) -> tuple[float, int, int]:
 
     Higher version = better. Flash preferred over Pro (lower type_rank).
     Stable preferred over preview (lower stability_rank).
+    "latest" aliases are treated as the highest version so they sort first —
+    Google maintains them pointing at the current best stable model.
     """
-    # Extract version number (e.g., "gemini-3-flash" -> 3, "gemini-2.5-pro" -> 2.5)
-    version_match = re.search(r'gemini-(\d+(?:\.\d+)?)', name)
-    version = float(version_match.group(1)) if version_match else 0.0
+    if "latest" in name:
+        version = 99.0
+    else:
+        version_match = re.search(r'gemini-(\d+(?:\.\d+)?)', name)
+        version = float(version_match.group(1)) if version_match else 0.0
 
-    # Flash preferred over Pro for free tier limits
     type_rank = 0 if "flash" in name else 1
-
-    # Stable > preview
     stability_rank = 1 if "preview" in name else 0
 
     return (version, type_rank, stability_rank)
@@ -306,12 +307,14 @@ def find_available_models(client: genai.Client) -> list[str]:
             log("models", f"  Excluded (not vision): {name}")
             continue
 
-        # Enforce minimum version
-        version_match = re.search(r'gemini-(\d+(?:\.\d+)?)', name)
-        version = float(version_match.group(1)) if version_match else 0.0
-        if version < MIN_MODEL_VERSION:
-            log("models", f"  Excluded (v{version} < {MIN_MODEL_VERSION}): {name}")
-            continue
+        # Enforce minimum version (but allow "latest" aliases — Google keeps them
+        # pointing at the current stable, which is always >= our minimum).
+        if "latest" not in lower:
+            version_match = re.search(r'gemini-(\d+(?:\.\d+)?)', name)
+            version = float(version_match.group(1)) if version_match else 0.0
+            if version < MIN_MODEL_VERSION:
+                log("models", f"  Excluded (v{version} < {MIN_MODEL_VERSION}): {name}")
+                continue
 
         filtered.append(name)
 

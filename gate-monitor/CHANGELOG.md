@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.4] - 2026-05-21
+
+### Fixed
+- Allow `gemini-flash-latest` / `gemini-pro-latest` aliases through the model filter — these are Google-maintained pointers to the current stable model, so the addon stays robust when Google rotates explicit model versions without needing a restart.
+- `_parse_model_version` ranks "latest" aliases as the highest version within their type, so `gemini-flash-latest` sorts first when present (with `gemini-3.5-flash` as the first explicit-version fallback).
+
 ## [1.3.3] - 2026-04-06
 
 ### Changed
