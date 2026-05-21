@@ -179,9 +179,11 @@ Day vs night reference selection is automatic: the add-on measures color saturat
 
 ### Model Selection
 
-The add-on only uses Gemini 3.x models. Older versions (2.x, 1.5) produce unreliable results for gate detection and are excluded. Within 3.x, flash models are preferred over pro (better free tier limits). Models not suitable for vision tasks (TTS, live, image generation, etc.) are automatically filtered out.
+The add-on uses Gemini 3.x models plus Google's `*-latest` aliases (`gemini-flash-latest`, `gemini-pro-latest`), which are Google-maintained pointers to the current stable model. Older explicit versions (2.x, 1.5) produce unreliable results for gate detection and are excluded. Within the kept set, flash models are preferred over pro (better free tier limits), `*-latest` aliases sort first (always-current stable), then highest explicit version, then stable before preview. Models not suitable for vision tasks (TTS, live, image generation, lite, etc.) are automatically filtered out.
 
-If all 3.x models are rate-limited or unavailable, the add-on reports "unknown" instead of falling back to weaker models — preventing false positives.
+Accepting the `*-latest` aliases (added in v1.3.4) makes the add-on resilient to Google silently rotating model versions or deprecating preview models — without needing a restart.
+
+If every available model is rate-limited or unavailable, the add-on reports "unknown" instead of falling back to weaker models — preventing false positives.
 
 ## Snapshots
 
