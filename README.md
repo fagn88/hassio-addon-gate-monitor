@@ -68,7 +68,7 @@ For best accuracy, provide reference images of your gate in different states. Th
 
 1. Create the reference directory:
    ```
-   /config/www/gate-monitor/reference/
+   /media/gate-monitor/reference/
    ```
 
 2. Add reference images (any subset works - more images = better accuracy):
@@ -87,7 +87,7 @@ For best accuracy, provide reference images of your gate in different states. Th
 - Images can be **full-frame** - the add-on automatically crops them to the same gate region used for analysis
 - Capture images in different lighting conditions for robustness
 - The add-on works without reference images (zero-shot mode) but accuracy is significantly better with them
-- You can find snapshots saved by the add-on in `/config/www/gate-monitor/` to use as starting points
+- You can find snapshots saved by the add-on in `/media/gate-monitor/` to use as starting points
 
 ## MQTT Topics
 
@@ -104,7 +104,7 @@ For best accuracy, provide reference images of your gate in different states. Th
   "event": "gate_open",
   "camera": "exterior_frente",
   "timestamp": "2026-02-01T18:45:00",
-  "snapshot": "/local/gate-monitor/exterior_frente_latest.jpg?v=1706813100"
+  "snapshot": "/media/media/gate-monitor/exterior_frente_latest.jpg"
 }
 ```
 
@@ -124,7 +124,7 @@ Add this automation to receive notifications with the gate snapshot:
         title: "⚠️ Portão Aberto"
         message: "O portão da rua está aberto!"
         data:
-          image: /local/gate-monitor/exterior_frente_latest.jpg?v={{ now().timestamp() | int }}
+          image: /media/media/gate-monitor/exterior_frente_latest.jpg
           ttl: 0
           priority: high
   mode: single
@@ -187,11 +187,11 @@ If every available model is rate-limited or unavailable, the add-on reports "unk
 
 ## Snapshots
 
-Snapshots are saved to `/config/www/gate-monitor/`:
+Snapshots are saved to `/media/gate-monitor/`:
 - `{camera_name}_latest.jpg` - Most recent alert snapshot
 - `{camera_name}_{timestamp}.jpg` - Historical snapshots
 
-Access via Home Assistant: `/local/gate-monitor/{filename}`
+Access via Home Assistant (authenticated): `/media/media/gate-monitor/{filename}`, or the Media browser. Do not use `/config/www`: `/local/` is public.
 
 ## API Token Usage
 
@@ -213,7 +213,7 @@ Well within Gemini Flash free tier limits.
 - Create a new API key if daily quota is exhausted
 
 ### False Positives (Gate reported as open when closed)
-1. Add reference images to `/config/www/gate-monitor/reference/`
+1. Add reference images to `/media/gate-monitor/reference/`
 2. Increase `confidence_threshold` (try 80 or 85)
 3. Verify the gate is clearly visible in the cropped region
 4. Check add-on logs for SSIM scores and confidence values to tune thresholds
@@ -228,7 +228,7 @@ Well within Gemini Flash free tier limits.
 ### No Notifications
 - Verify MQTT is connected (check logs)
 - Ensure automation is created and enabled
-- Check that snapshots are saved in `/config/www/gate-monitor/`
+- Check that snapshots are saved in `/media/gate-monitor/`
 
 ## Files
 

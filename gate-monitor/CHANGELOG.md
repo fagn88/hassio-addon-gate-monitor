@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.3.5] - 2026-12-13
+
+### Security
+- Snapshots and reference images moved from `/config/www/gate-monitor/` to `/media/gate-monitor/`.
+  Everything under `/config/www` is served at `/local/` **without authentication**, so with Home
+  Assistant exposed to the internet the camera frames were readable by anyone who knew the file name.
+  `/media` requires a logged-in session; in notifications use the relative path
+  `/media/media/gate-monitor/<camera>_latest.jpg` (the companion app authenticates it).
+- The add-on now maps `media:rw`. Move existing files before updating:
+  `mv /config/www/gate-monitor /media/gate-monitor`.
+
 ## [1.3.4] - 2026-05-21
 
 ### Fixed

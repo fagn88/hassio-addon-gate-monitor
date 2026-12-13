@@ -19,10 +19,12 @@ import io
 # Enable unbuffered output for real-time logging
 sys.stdout.reconfigure(line_buffering=True)
 
-VERSION = "1.3.4"
+VERSION = "1.3.5"
 CONFIG_PATH = Path("/data/options.json")
-SNAPSHOT_DIR = Path("/config/www/gate-monitor")
-REFERENCE_DIR = Path("/config/www/gate-monitor/reference")
+# /media is only served to authenticated users; /config/www (/local) is public,
+# so snapshots must not live there.
+SNAPSHOT_DIR = Path("/media/gate-monitor")
+REFERENCE_DIR = Path("/media/gate-monitor/reference")
 
 # Model variants unsuitable for vision tasks
 EXCLUDED_MODEL_SUFFIXES = ["-tts", "-lite", "-thinking", "-search", "-live", "-image", "-customtools", "-audio", "-embedding", "-robotics", "-computer-use"]
@@ -385,9 +387,8 @@ def save_snapshot(image_data: bytes, camera_name: str) -> str | None:
 
         log("snapshot", f"Saved snapshot to {snapshot_path}")
 
-        # Return /local/ path for HA notifications (maps to /config/www/)
-        timestamp_url = int(datetime.now().timestamp())
-        return f"/local/gate-monitor/{camera_name}_latest.jpg?v={timestamp_url}"
+        # Authenticated media path for HA notifications (media dir id "media" -> /media)
+        return f"/media/media/gate-monitor/{camera_name}_latest.jpg"
 
     except Exception as e:
         log("snapshot", f"ERROR saving snapshot: {e}")
